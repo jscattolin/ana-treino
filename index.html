@@ -216,6 +216,19 @@ svg.chart{width:100%;height:200px;display:block;margin-top:12px}
 textarea{width:100%;min-height:140px;border:0;border-radius:10px;background:var(--soft);padding:12px;font-size:16px}
 @media(min-width:640px){.dhero{min-height:340px;grid-template-columns:minmax(0,1fr) 52%}.dhero svg{width:100%}h1{font-size:76px}#h-treino{min-height:400px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.opts{margin:8px 0 2px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 10px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:16px;line-height:1.3}
+.opt::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--mute)}
+.opt[aria-pressed=true]{background:var(--soft)}
+.opt[aria-pressed=true]::before{box-shadow:inset 0 0 0 6px var(--ink)}
+.opt small{display:block;font-size:15px;color:var(--mute)}
+.item .opt .t{font-weight:500}
+.opt .k{flex:none;text-align:right;font-size:15px;color:var(--mute)}
+.df{display:block;font-weight:700;font-size:15px;color:var(--mute)}
+.df.up{color:var(--acc)}.df.dn{color:light-dark(#4c7420,#9cc25c)}
+.was{display:block;font-size:15px;font-weight:400;color:var(--mute)}
+.dhero .df{color:inherit;font-size:16px;margin-top:4px}
+#undoAll{margin-top:6px}
 </style>
 </head>
 <body data-v="dieta">
@@ -243,12 +256,12 @@ textarea{width:100%;min-height:140px;border:0;border-radius:10px;background:var(
   <div class="day"><h2>Meta do dia</h2><div class="tot"><b>1425</b><span>kcal</span></div>
    <div class="mac"><i style="flex:40;background:var(--prot)"></i><i style="flex:40;background:var(--gord)"></i><i style="flex:20;background:var(--carb)"></i></div>
    <div class="macl"><span><b>143 g</b>proteína</span><span><b>63 g</b>gordura</span><span><b>71 g</b>carbo</span></div>
-   <p class="small mute">As quatro refeições somam cerca de 1485 kcal, perto da meta.</p></div>
-  <p class="note">Plano paleo <b>sem grãos</b>, leguminosas, laticínios e açúcar, para proteger os fios. Toque em <b>Trocar</b> para ver opções com as mesmas calorias.</p>
+   <p class="small mute" id="dayTot"></p><button class="btn" id="undoAll" hidden>Desfazer trocas de hoje</button></div>
+  <p class="note">Plano paleo <b>sem grãos</b>, leguminosas, laticínios e açúcar, para proteger os fios. Toque em <b>Trocar</b> para escolher outro alimento e ver a diferença de calorias. A troca vale só para o dia.</p>
  </div>
  <div data-p="trocas" hidden>
   <h2>Tabela de equivalências</h2>
-  <p class="mute" style="margin:0 0 14px">Dentro de cada grupo, todas as opções têm as mesmas calorias.</p>
+  <p class="mute" style="margin:0 0 14px">Dentro de cada grupo, as opções têm calorias parecidas.</p>
   <div id="groups"></div>
   <h2>Cardápios alternativos</h2>
   <p class="mute" style="margin:0">Sugestões do nutrólogo para não enjoar, com porções que mantêm as calorias.</p>
@@ -435,22 +448,47 @@ const plate=i=>`<svg viewBox="0 0 320 312" role="img" aria-label="Ilustração d
 /* ============ DIETA RENDER ============ */
 function scale(it,f){
  let [n,q,u,k]=it;let v=q*f;
- if(u==='g'){v=Math.round(v/5)*5;return [n,v+' g',Math.round(k*f)]}
+ if(u==='g'){const st=v<30?1:5;v=Math.round(v/st)*st;return [n,v+' g',Math.round(k*v/q)]}
  v=Math.round(v*2)/2;
  const frac=v%1?(Math.floor(v)?Math.floor(v)+' ½':'½'):String(v);
- return [n,frac+' '+(u==='un'?(v>1?'unidades':'unidade'):u),Math.round(k*f)];
+ return [n,frac+' '+(u==='un'?(v>1?'unidades':'unidade'):u),Math.round(k*v/q)];
 }
 function altList(g,f){return '<ul class="alts">'+G[g].it.map(i=>{const [n,p,k]=scale(i,f);return `<li><span>${esc(n)}: <b>${esc(p)}</b></span><em>${k} kcal</em></li>`}).join('')+'</ul>'}
 const HOURS=['Ao acordar','Almoço','Depois do treino','Jantar'];
-$('#meals').innerHTML=MEALS.map((m,mi)=>`<div class="meal" data-m="${mi}">${m.it.map((it,ii)=>`<div class="item"><div class="row"><div class="t">${esc(it.t)}<span class="g${it.g?'':' none'}"${it.g?` style="color:${GC[it.g]}"`:''}>${it.g?GN[it.g]:it.free?'à vontade':esc(it.fixed||'')}</span></div>
- ${it.g?`<button class="swap" data-sw="${mi}-${ii}" aria-expanded="false"><span>Trocar</span></button>`:''}</div><div id="ab-${mi}-${ii}" hidden></div></div>`).join('')}</div>`).join('');
+/* ============ TROCAS DO DIA ============ */
+/* kcal de cada item do plano, pelas mesmas referências da tabela G; a troca vale só para o dia */
+const BASE={'0-0':163,'0-2':110,'1-0':286,'1-1':95,'1-3':88,'2-1':75,'2-2':172,'3-0':192,'3-2':88};
+const LT='ana-trocas-v1';let TR={d:'',s:{}};
+try{const x=JSON.parse(localStorage.getItem(LT)||'null');if(x&&x.s&&typeof x.s==='object')TR=x}catch(e){}
+function swaps(){if(TR.d!==today())TR={d:today(),s:{}};return TR.s}
+function chosen(mi,ii){const it=MEALS[mi].it[ii],i=swaps()[mi+'-'+ii];return it.g&&G[it.g].it[i]?scale(G[it.g].it[i],it.f):null}
+const sg=n=>n===0?'mesmas kcal':(n>0?'+':'−')+Math.abs(n)+' kcal';
+const df=n=>`<span class="df${n>0?' up':n<0?' dn':''}">${sg(n)}</span>`;
+const mealDiff=mi=>MEALS[mi].it.reduce((a,it,ii)=>{const c=chosen(mi,ii);return a+(c?c[2]-BASE[mi+'-'+ii]:0)},0);
+let SWO='';
+function swapPanel(mi,ii){
+ const it=MEALS[mi].it[ii],key=mi+'-'+ii,sel=swaps()[key],b=BASE[key];
+ const row=(v,on,n,k,d)=>`<button class="opt" data-op="${v}" aria-pressed="${on}"><span class="t">${n}</span><span class="k">${k} kcal${d}</span></button>`;
+ return `<div class="opts" role="group" aria-label="Opções de troca">${row('',sel==null,esc(it.t)+'<small>Do plano</small>',b,'')}${G[it.g].it.map((x,i)=>{const [n,p,k]=scale(x,it.f);return row(i,sel===i,`${esc(n)}, <b>${esc(p)}</b>`,k,df(k-b))}).join('')}</div>`;
+}
+function renderMeals(){
+ $('#meals').innerHTML=MEALS.map((m,mi)=>`<div class="meal" data-m="${mi}"${mi===MEAL?'':' hidden'}>${m.it.map((it,ii)=>{const key=mi+'-'+ii,c=chosen(mi,ii),op=SWO===key;
+  return `<div class="item"><div class="row"><div class="t">${c?esc(c[0])+', '+esc(c[1]):esc(it.t)}<span class="g${it.g?'':' none'}"${it.g?` style="color:${GC[it.g]}"`:''}>${it.g?GN[it.g]:it.free?'à vontade':esc(it.fixed||'')}</span>${c?`<span class="was">No lugar de: ${esc(it.t)}</span>${df(c[2]-BASE[key])}`:''}</div>
+ ${it.g?`<button class="swap" data-sw="${key}" aria-expanded="${op}">${op?'Fechar':'Trocar'}</button>`:''}</div>${op?swapPanel(mi,ii):''}</div>`}).join('')}</div>`).join('');
+ const tot=MEALS.reduce((a,m,i)=>a+m.k+mealDiff(i),0),d=MEALS.reduce((a,m,i)=>a+mealDiff(i),0),any=Object.keys(swaps()).length;
+ $('#dayTot').innerHTML=any?`Com as trocas de hoje, as quatro refeições somam cerca de <b>${tot} kcal</b> (${d?sg(d)+' em relação ao plano':'igual ao plano'}).`:`As quatro refeições somam cerca de ${tot} kcal, perto da meta.`;
+ $('#undoAll').hidden=!any;
+}
+function setSwap(key,v){const s=swaps();if(v==='')delete s[key];else s[key]=+v;try{localStorage.setItem(LT,JSON.stringify(TR))}catch(e){}}
 $('#meals').addEventListener('click',e=>{
- const b=e.target.closest('[data-sw]');if(!b)return;
- const [mi,ii]=b.dataset.sw.split('-').map(Number);const it=MEALS[mi].it[ii];const box=$('#ab-'+mi+'-'+ii);
- const open=box.hidden;
- if(open)box.innerHTML=`<div class="small mute" style="margin-top:10px">Troque por qualquer opção (mesmas calorias):</div>`+altList(it.g,it.f);
- box.hidden=!open;b.querySelector('span').textContent=open?'Fechar':'Trocar';b.setAttribute('aria-expanded',String(open));
+ const o=e.target.closest('[data-op]'),b=e.target.closest('[data-sw]');let key;
+ if(o){key=SWO;setSwap(key,o.dataset.op);SWO='';renderHeader()}
+ else if(b){key=b.dataset.sw;SWO=SWO===key?'':key;renderMeals()}
+ else return;
+ const f=$(`[data-sw="${key}"]`);f.focus({preventScroll:true});if(o)f.closest('.item').scrollIntoView({block:'nearest'});
 });
+$('#undoAll').addEventListener('click',()=>{TR.s={};setSwap('','');SWO='';renderHeader();$('#dayTot').scrollIntoView({block:'nearest'})});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&TR.d!==today()&&CURV==='dieta'){SWO='';renderHeader()}});
 $('#altmeals').innerHTML=ALTM.map(a=>`<div class="alt"><div class="row"><span>${a[0]}</span><span class="mute">${a[3]}</span></div><h3>${a[1]}</h3><p>${a[2]}</p></div>`).join('');
 $('#groups').innerHTML=Object.keys(G).map((k,i)=>`<details class="grp"${i?'':' open'}><summary><i style="background:${GC[k]}"></i><span><b>${G[k].t}</b><span class="small mute">${G[k].ref}</span></span></summary>${altList(k,1)}</details>`).join('');
 const low=a=>a.map((x,i)=>i?x[0].toLowerCase()+x.slice(1):x).join(', ')+'.';
@@ -460,7 +498,7 @@ $('#supps').innerHTML=SUPP.map(s=>`<div><dt>${s[0]}</dt><dd>${s[1]}</dd></div>`)
 /* refeição do momento e abas da dieta */
 const hr=new Date().getHours();let MEAL=hr<10?0:hr<15?1:hr<19?2:3,DT='hoje';
 $('#sub').addEventListener('click',e=>{const b=e.target.closest('[data-dt]');if(!b)return;DT=b.dataset.dt;renderHeader();window.scrollTo(0,0)});
-$('#hx').addEventListener('click',e=>{const b=e.target.closest('[data-ml]');if(!b)return;MEAL=+b.dataset.ml;renderHeader();$(`[data-ml="${MEAL}"]`).focus({preventScroll:true})});
+$('#hx').addEventListener('click',e=>{const b=e.target.closest('[data-ml]');if(!b)return;MEAL=+b.dataset.ml;SWO='';renderHeader();$(`[data-ml="${MEAL}"]`).focus({preventScroll:true})});
 /* ============ ARMAZENAMENTO ============ */
 const LS='ana-treinos-v1';
 let S={};// id -> session {id,day,date,upd,done,del,sets:{exId:[{w,r,ok}]}}
@@ -731,16 +769,16 @@ function renderCal(){
  $('#cal').innerHTML=h;
 }
 $('#calP').addEventListener('click',()=>{CALM--;renderCal()});$('#calN').addEventListener('click',()=>{if(CALM<0){CALM++;renderCal()}});
-const MS=['Café','Almoço','Pós-treino','Jantar'],DH={trocas:['Trocas','Mesmas calorias, outro prato.'],guia:['Guia','O que comer, o que evitar e o que suplementar.']};
+const MS=['Café','Almoço','Pós-treino','Jantar'],DH={trocas:['Trocas','Calorias parecidas, outro prato.'],guia:['Guia','O que comer, o que evitar e o que suplementar.']};
 function renderHeader(){
  const v=CURV;
  if(v==='dieta'){
   document.querySelectorAll('#sub button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dt===DT)));
   document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==DT);
-  document.querySelectorAll('#meals .meal').forEach(m=>m.hidden=+m.dataset.m!==MEAL);
+  renderMeals();const md=mealDiff(MEAL);
   const m=MEALS[MEAL];
-  $('#hx').innerHTML=DT==='hoje'?`<div class="dhero"><div><h1>${m.n}</h1><p>${HOURS[MEAL]===m.n?'Refeição '+(MEAL+1)+' de 4':HOURS[MEAL]}</p><div class="kc">${m.k}<small>kcal</small></div></div>${plate(MEAL)}</div>
-  <div class="mt">${MEALS.map((x,i)=>`<button data-ml="${i}" aria-pressed="${i===MEAL}">${MS[i]}<span>${x.k}</span></button>`).join('')}</div>`:`<div class="plain"><h1>${DH[DT][0]}</h1><p>${DH[DT][1]}</p></div>`;
+  $('#hx').innerHTML=DT==='hoje'?`<div class="dhero"><div><h1>${m.n}</h1><p>${HOURS[MEAL]===m.n?'Refeição '+(MEAL+1)+' de 4':HOURS[MEAL]}</p><div class="kc">${m.k+md}<small>kcal</small></div>${md?df(md):''}</div>${plate(MEAL)}</div>
+  <div class="mt">${MEALS.map((x,i)=>`<button data-ml="${i}" aria-pressed="${i===MEAL}">${MS[i]}<span>${x.k+mealDiff(i)}</span></button>`).join('')}</div>`:`<div class="plain"><h1>${DH[DT][0]}</h1><p>${DH[DT][1]}</p></div>`;
  }else if(v==='treino'){
   const d=DAYS.find(x=>x.id===cur),s=openSession(cur);
   $('#segs').innerHTML=d.ex.map(e=>{const k=s&&s.sets[e[0]]?Math.min(e[2],s.sets[e[0]].filter(x=>x.ok).length):0;return `<i><b style="width:${k/e[2]*100}%"></b></i>`}).join('');
