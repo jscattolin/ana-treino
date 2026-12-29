@@ -8,14 +8,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ana Fit">
-<meta name="theme-color" content="#560f22">
+<meta name="theme-color" content="#2a1a05">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="App de acompanhamento pessoal com plano alimentar paleo sem grãos, tabela de substituições equivalentes em calorias e registro de treinos de musculação de 4 dias com foto de cada exercício. Permite anotar carga e repetições de cada série, marcar séries concluídas, usar cronômetro de descanso e ver a evolução das cargas em gráficos. Visual rosa e bordô com pratos ilustrados e fotos em duas cores, pensado para celular, parecido com apps de treino e diário de academia.">
+<meta name="claude:search" content="App de acompanhamento pessoal com plano alimentar paleo sem grãos, tabela de substituições equivalentes em calorias e registro de treinos de musculação de 4 dias com foto de cada exercício. Permite anotar carga e repetições de cada série, marcar séries concluídas, usar cronômetro de descanso e ver a evolução das cargas em gráficos. Visual colorido, com uma cor para cada refeição e treino e pratos ilustrados, pensado para celular, parecido com apps de treino e diário de academia.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@600;700;800&family=Sofia+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#170a0e);--ink:light-dark(#2b0a13,#fbeef0);--mute:light-dark(#7d5a63,#c09aa3);--line:light-dark(#efdde0,#3a1d26);
@@ -242,6 +242,75 @@ body.tr.stuck .mini{transform:none;visibility:visible}
 .mini .mc{font:800 32px/1 var(--hd)}
 .ex{scroll-margin-top:calc(90px + env(safe-area-inset-top))}
 .bi .ex:nth-child(2){scroll-margin-top:calc(140px + env(safe-area-inset-top))}
+:root,:root[data-theme]{color-scheme:light;--bg:#fffdf6;--ink:#2a1a05;--mute:#74644d;--line:#efe6d2;--soft:#f6eedb;--field:#ffd13f;--fieldInk:#2a1a05;--deep:#2f62e0;--acc:#e23d1c;--accInk:#fff;--ok:#1d7f50;--okInk:#fff;--prot:#c43a1a;--carb:#8f5500;--fruta:#c2266d;--gord:#3c7a24;--hd:'Baloo 2',sans-serif;--nav:70px}
+body{font-family:'Nunito Sans',system-ui,sans-serif;transition:none}
+body::before{background:#2a1a05}
+body[data-ml="0"]{--field:#ffd13f}body[data-ml="1"]{--field:#ff8a54}body[data-ml="2"]{--field:#8ed3f5}body[data-ml="3"]{--field:#a9b4ff}
+body[data-v=evo]{--field:#ffd13f}
+body[data-v=treino][data-dd=A]{--field:#8fb4ff}body[data-v=treino][data-dd=B]{--field:#ff8a54}body[data-v=treino][data-dd=C]{--field:#f9a9cf}body[data-v=treino][data-dd=D]{--field:#8ed6a2}
+h1{font-size:50px;line-height:.95}h2{font-size:30px}h3{font-family:'Nunito Sans';font-weight:800}
+.sub{justify-content:center;gap:8px}
+.sub button{font:800 16px 'Nunito Sans';padding:0 18px;border:0;border-radius:99px;opacity:1}
+.sub button[aria-pressed=true]{background:var(--ink);color:#fff}
+.fe{text-align:center;padding-top:16px;position:relative}
+.fe p{margin:4px 0 0;font-weight:700}
+.fe>svg{width:min(330px,88%);display:block;margin:6px auto -92px;position:relative}
+.stk{position:absolute;right:0;top:92px;width:92px;height:92px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-content:center;font:800 32px/.9 var(--hd);transform:rotate(9deg);z-index:2}
+.stk small{font:700 14px 'Nunito Sans'}.stk .df{color:#fff;font-size:13px;margin:0}
+header.top{overflow:visible}
+body[data-v=dieta] main{position:relative}
+.mt{background:var(--bg);margin:0 -20px;padding:96px 14px 0;border-radius:50% 50% 0 0/70px 70px 0 0;gap:4px}
+.mt button{border-radius:20px;padding:6px 2px 8px;font-size:14px;font-weight:800;display:grid;justify-items:center;gap:2px}
+.mt button svg{width:54px;height:53px;overflow:visible}
+.mt button span{font-size:19px}
+.mt button[aria-pressed=true]{background:var(--field);color:var(--ink)}
+.fe>svg{z-index:1}
+.plain{text-align:center}.plain p{margin-inline:auto}
+.item{border:0;background:var(--soft);border-radius:20px;padding:12px 14px;margin-top:10px}
+.item .t{font-weight:700}
+.swap{background:var(--ink);color:#fff;border-radius:99px;padding:0 17px}
+.swap[aria-expanded=true]{background:#fff;color:var(--ink)}
+.opt{border-radius:14px;border-top:0}.opt[aria-pressed=true]{background:#fff}
+.df.dn{color:#2f6b1b}
+.note{border-radius:20px;background:var(--field)}
+.mac{height:26px}.mac i{border-radius:99px}
+details.grp{border:0!important;background:var(--soft);border-radius:20px;margin-top:10px;padding:0 14px}
+details.grp summary i{width:36px;height:36px;border-radius:50%}
+body[data-v=treino] header.top{background:var(--field);color:var(--ink)}
+body[data-v=treino] #h-treino{margin-top:0;justify-content:flex-start;text-align:center}
+#h-treino::after{display:none}
+#h-treino .w{order:1;padding-bottom:14px;padding-top:4px}
+#dayTitle{font-size:44px}#dayInfo{margin-top:2px}
+#pics{order:2;position:relative;height:250px;margin:0 20px;border-radius:125px 125px 0 0;overflow:hidden;max-width:680px}
+@media(min-width:720px){#pics{width:640px;margin:0 auto}}
+.segs i{height:12px;border-radius:9px;background:rgba(42,26,5,.16)}.segs i b{background:var(--ink)}
+.dband{background:var(--ink);color:#fff}
+.days{padding:10px 0;gap:8px}
+.days button,.days button.on{border-radius:18px;min-height:66px}
+.days button b{font-size:28px}
+.days button.on{background:var(--field);color:var(--ink)}
+.days button.next:not(.on) b::after{background:var(--field)}
+.ex{border:0;background:var(--soft);border-radius:24px;padding:12px;margin-top:12px}
+.thumb{border-radius:50%}.tog .nm{font-weight:800}
+.set input{background:#fff;border-radius:16px}.chk{border-radius:50%;width:54px;justify-self:end;background:#fff;border:0}
+.set.ok input{background:var(--field)}
+.bi{border:0;background:var(--field);border-radius:28px;padding:0 10px 10px}.bi .ex{margin-top:6px;background:var(--bg)}.bih{margin:0;padding:0 8px}
+.btn{border-radius:99px;font-weight:800}
+.nums{text-align:center;grid-template-columns:repeat(3,minmax(0,1fr))}
+.nums div{background:#fffdf6;border-radius:22px;padding:14px 4px 10px}.nums span{font-size:14px}.nums b{font-size:50px}
+.cal span{border-radius:50%;width:38px;height:38px;margin:auto}.cal .wd{height:24px}.cal .tr{background:var(--ink);color:var(--field)}
+body[data-v=evo] h1{text-align:center}
+nav.tabs{border:0;box-shadow:0 -6px 24px rgba(42,26,5,.1);border-radius:26px 26px 0 0}
+nav.tabs button.on svg{background:var(--field);border-radius:99px;width:58px;padding:2px 0;height:30px}
+nav.tabs button.on svg .f{fill:#fff}
+.timer{background:var(--ink);color:#fff}.timer button{border-radius:99px}
+.mini{background:var(--ink);color:#fff}
+.modal .box{border-radius:30px 30px 0 0}.pics img{border-radius:22px}select{border-radius:20px}
+#tRing{stroke:#ffd13f}.timer.end{background:#e23d1c}.timer.end #tRing{stroke:#fff}
+.modal{background:rgba(42,26,5,.6)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a1a05' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
+@media(max-width:350px){.mt{margin:0 -20px;padding-inline:8px}.mt button{font-size:13px}#dayTitle{font-size:38px}.sub button{padding:0 14px}}
+.bih{border-radius:28px 28px 0 0;background:none}
 </style>
 </head>
 <body data-v="dieta">
@@ -431,7 +500,7 @@ const IMG={agach:'Barbell_Squat',legpress:'Leg_Press',stiff:'Stiff-Legged_Barbel
  prancha:'Plank',canivete:'Jackknife_Sit-Up',elevperna:'Flat_Bench_Lying_Leg_Raise',hack:'Hack_Squat',bulg:'Split_Squat_with_Dumbbells',flexora:'Lying_Leg_Curls',
  extensora:'Leg_Extensions',pantsent:'Seated_Calf_Raise',abdu:'Thigh_Abductor',adu:'Thigh_Adductor',supinc:'Incline_Dumbbell_Press',remuni:'Seated_One-arm_Cable_Pulley_Rows',
  cruci:'Butterfly',desenvm:'Machine_Shoulder_Military_Press',elevlat:'Side_Lateral_Raise',tricorda:'Triceps_Pushdown_-_Rope_Attachment',roscaalt:'Dumbbell_Alternate_Bicep_Curl'};
-const img=(id,k)=>'img/'+IMG[id]+'_'+k+'.webp',thumb=(id,k)=>'img/t/'+IMG[id]+'_'+k+'.webp',big=id=>'img/h/'+IMG[id]+'.webp';
+const img=(id,k)=>'img/'+IMG[id]+'_'+k+'.webp',thumb=img,big=id=>img(id,id==='legpress'||id==='stiff'?0:1);
 const GC={prot:'var(--prot)',carb:'var(--carb)',fruta:'var(--fruta)',gord:'var(--gord)'},GN={prot:'proteína',carb:'carboidrato',fruta:'fruta',gord:'gordura boa'};
 /* ============ PRATOS (ilustrações) ============ */
 const pl=(x,y,r)=>`<ellipse cx="${x+7}" cy="${y+12}" rx="${r}" ry="${r}" fill="#560f22" opacity=".2"/><circle cx="${x}" cy="${y}" r="${r}" fill="#fffdfb"/><circle cx="${x}" cy="${y}" r="${r*.76}" fill="#f6ecea"/><circle cx="${x+2}" cy="${y+3}" r="${r*.735}" fill="#fffdfb"/>`;
@@ -655,7 +724,7 @@ function exHtml(e,s){
  const nOk=mine.filter(x=>x.ok).length,op=OPEN.includes(e.id);
  return `<div class="ex ${allOk?'done':''} ${op?'open':''}" data-ex="${e.id}">
   <div class="exh"><button class="thumb" data-pic="1" aria-label="Ver foto de ${esc(e.n)}"><img src="${thumb(e.id,0)}" alt="" loading="lazy"><img src="${thumb(e.id,1)}" alt="" loading="lazy"></button>
-  <button class="tog" data-tog="1" aria-expanded="${op}"><span class="nm">${esc(e.n)}</span><span class="meta">${e.sets} × ${e.reps}${e.type==='time'?' s':''}, descanso ${e.rest} s</span>${last?`<span class="meta">Último: ${fmtD(last.date)}</span>`:''}${hint}</button>
+  <button class="tog" data-tog="1" aria-expanded="${op}"><span class="nm">${esc(e.n)}</span><span class="meta">${e.sets} × ${e.reps}${e.type==='time'?' s':''}, descanso&nbsp;${e.rest}&nbsp;s</span>${last?`<span class="meta">Último: ${fmtD(last.date)}</span>`:''}${hint}</button>
   <span class="cnt">${nOk}/${e.sets}</span></div>
   <div class="sets"><div class="set hd${e.type==='w'?'':' nw'}"><span></span><span>${unitW}</span><span>${unitR}</span><span></span></div>${rows}</div>
   <button class="addset" data-add="1">+ Adicionar série</button>
@@ -809,14 +878,13 @@ $('#mini').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'
 $('#calP').addEventListener('click',()=>{CALM--;renderCal()});$('#calN').addEventListener('click',()=>{if(CALM<0){CALM++;renderCal()}});
 const MS=['Café','Almoço','Pós-treino','Jantar'],DH={trocas:['Trocas','Calorias parecidas, outro prato.'],guia:['Guia','O que comer, o que evitar e o que suplementar.']};
 function renderHeader(){
- const v=CURV;
+ const v=CURV;document.body.dataset.ml=MEAL;document.body.dataset.dd=cur;
  if(v==='dieta'){
   document.querySelectorAll('#sub button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dt===DT)));
   document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==DT);
   renderMeals();const md=mealDiff(MEAL);
   const m=MEALS[MEAL];
-  $('#hx').innerHTML=DT==='hoje'?`<div class="dhero"><div><h1>${m.n}</h1><p>${HOURS[MEAL]===m.n?'Refeição '+(MEAL+1)+' de 4':HOURS[MEAL]}</p><div class="kc">${m.k+md}<small>kcal</small></div>${md?df(md):''}</div>${plate(MEAL)}</div>
-  <div class="mt">${MEALS.map((x,i)=>`<button data-ml="${i}" aria-pressed="${i===MEAL}">${MS[i]}<span>${x.k+mealDiff(i)}</span></button>`).join('')}</div>`:`<div class="plain"><h1>${DH[DT][0]}</h1><p>${DH[DT][1]}</p></div>`;
+  $('#hx').innerHTML=DT==='hoje'?`<div class="fe"><h1>${m.n}</h1><p>${HOURS[MEAL]===m.n?"Refeição "+(MEAL+1)+" de 4":HOURS[MEAL]}</p><div class="stk">${m.k+md}<small>kcal</small>${md?df(md):''}</div>${plate(MEAL)}</div><div class="mt">${`${MEALS.map((x,i)=>`<button data-ml="${i}" aria-pressed="${i===MEAL}">${plate(i)}${MS[i]}<span>${x.k+mealDiff(i)}</span></button>`).join('')}`}</div>`:`<div class="plain"><h1>${DH[DT][0]}</h1><p>${DH[DT][1]}</p></div>`;
  }else if(v==='treino'){
   const d=DAYS.find(x=>x.id===cur),s=openSession(cur);
   $('#segs').innerHTML=d.ex.map(e=>{const k=s&&s.sets[e[0]]?Math.min(e[2],s.sets[e[0]].filter(x=>x.ok).length):0;return `<i><b style="width:${k/e[2]*100}%"></b></i>`}).join('');
