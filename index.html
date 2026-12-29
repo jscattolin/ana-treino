@@ -311,6 +311,26 @@ nav.tabs button.on svg .f{fill:#fff}
 select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a1a05' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
 @media(max-width:350px){.mt{margin:0 -20px;padding-inline:8px}.mt button{font-size:13px}#dayTitle{font-size:38px}.sub button{padding:0 14px}}
 .bih{border-radius:28px 28px 0 0;background:none}
+.snap{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;font-size:17px}
+.snap svg{width:26px;height:26px;flex:none}
+.fl{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:20px;padding:10px 6px 10px 14px;margin-top:10px}
+.fl p{margin:0;font-size:15px;color:var(--mute)}
+.fl .k{font:800 24px/1 var(--hd);white-space:nowrap}
+.fbar{height:18px;border-radius:99px;background:var(--soft);overflow:hidden;margin:12px 0 6px}.fbar i{display:block;height:100%;border-radius:99px;background:var(--ok)}.fbar i.over{background:var(--acc)}
+.fpic{display:block;width:100%;max-height:34vh;object-fit:cover;border-radius:22px;margin:14px 0}
+.fpics{display:flex;gap:8px;margin:14px 0}.fpics .fpic{flex:1;margin:0;max-height:26vh}
+.ff{display:block;font-weight:700;font-size:15px;margin-top:12px}
+.ff input,.fi input{width:100%;min-height:50px;border:0;border-radius:16px;background:var(--soft);padding:0 12px;font-size:16px}
+.ff input,.ff select{margin-top:6px;font-weight:400}
+.fi{display:grid;grid-template:"n n d" "g k ." / minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;background:var(--soft);border-radius:20px;padding:10px 4px 10px 10px;margin-top:10px}
+.fi>input{grid-area:n;font-weight:700}.fi .del{grid-area:d}.fi label{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute)}
+.fi input{background:var(--bg)}.fi label input{text-align:center;font-weight:800;color:var(--ink)}
+.ftot{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 4px;font-weight:700}.ftot b{font:800 38px/1 var(--hd)}
+.ferr{color:var(--acc);font-weight:700;margin:12px 0 0}
+.fbt{display:grid;gap:8px;margin-top:16px}
+.wait{display:flex;justify-content:center;gap:8px;padding:16px 0 8px}.wait i{width:14px;height:14px;border-radius:50%;background:var(--field);animation:hop 1s infinite}.wait i:nth-child(2){animation-delay:.15s}.wait i:nth-child(3){animation-delay:.3s}
+@keyframes hop{50%{transform:translateY(-8px)}}
+.fbt .btn.ghost,.modal .btn.ghost{color:var(--ink)}
 </style>
 </head>
 <body data-v="dieta">
@@ -337,6 +357,9 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 <section class="view on" id="v-dieta"><div class="w">
  <div data-p="hoje">
   <div id="meals"></div>
+  <button class="btn pri wide snap" id="snap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8.500h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13.500" r="3.500"/></svg>Calcular por foto</button>
+  <input type="file" id="snapF" accept="image/*" hidden>
+  <div id="flog"></div>
   <div class="day"><h2>Meta do dia</h2><div class="tot"><b>1425</b><span>kcal</span></div>
    <div class="mac"><i style="flex:40;background:var(--prot)"></i><i style="flex:40;background:var(--gord)"></i><i style="flex:20;background:var(--carb)"></i></div>
    <div class="macl"><span><b>143 g</b>proteína</span><span><b>63 g</b>gordura</span><span><b>71 g</b>carbo</span></div>
@@ -572,7 +595,7 @@ $('#meals').addEventListener('click',e=>{
  const f=$(`[data-sw="${key}"]`);f.focus({preventScroll:true});if(o)f.closest('.item').scrollIntoView({block:'nearest'});
 });
 $('#undoAll').addEventListener('click',()=>{TR.s={};setSwap('','');SWO='';renderHeader();$('#dayTot').scrollIntoView({block:'nearest'})});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&TR.d!==today()&&CURV==='dieta'){SWO='';renderHeader()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(TR.d!==today()||FL.d!==today())&&CURV==='dieta'){SWO='';renderHeader()}});
 $('#altmeals').innerHTML=ALTM.map(a=>`<div class="alt"><div class="row"><span>${a[0]}</span><span class="mute">${a[3]}</span></div><h3>${a[1]}</h3><p>${a[2]}</p></div>`).join('');
 $('#groups').innerHTML=Object.keys(G).map((k,i)=>`<details class="grp"${i?'':' open'}><summary><i style="background:${GC[k]}"></i><span><b>${G[k].t}</b><span class="small mute">${G[k].ref}</span></span></summary>${altList(k,1)}</details>`).join('');
 const low=a=>a.map((x,i)=>i?x[0].toLowerCase()+x.slice(1):x).join(', ')+'.';
@@ -583,6 +606,74 @@ $('#supps').innerHTML=SUPP.map(s=>`<div><dt>${s[0]}</dt><dd>${s[1]}</dd></div>`)
 const hr=new Date().getHours();let MEAL=hr<10?0:hr<15?1:hr<19?2:3,DT='hoje';
 $('#sub').addEventListener('click',e=>{const b=e.target.closest('[data-dt]');if(!b)return;DT=b.dataset.dt;renderHeader();window.scrollTo(0,0)});
 $('#hx').addEventListener('click',e=>{const b=e.target.closest('[data-ml]');if(!b)return;MEAL=+b.dataset.ml;SWO='';renderHeader();$(`[data-ml="${MEAL}"]`).focus({preventScroll:true})});
+/* ============ CALORIAS POR FOTO ============ */
+/* a análise roda na função foto-calorias do Supabase; aqui só ficam a foto reduzida e o registro do dia (neste aparelho) */
+const LF='ana-fotos-v1',META=1425;
+let FL={d:'',l:[]},FT=null;// FT: {fs,obs,mi,itens,aviso,err,wait}
+try{const x=JSON.parse(localStorage.getItem(LF)||'null');if(x&&Array.isArray(x.l))FL=x}catch(e){}
+function fotos(){if(FL.d!==today())FL={d:today(),l:[]};return FL.l}
+const saveFotos=()=>{try{localStorage.setItem(LF,JSON.stringify(FL));return true}catch(e){return false}};
+const kc=l=>l.reduce((a,i)=>a+(+i.kcal||0),0),nInt=v=>Math.min(9999,Math.max(0,Math.round(parseFloat(String(v).replace(',','.'))||0)));
+function renderFotos(){
+ const l=fotos();if(!l.length){$('#flog').innerHTML='';return}
+ const t=l.reduce((a,x)=>a+kc(x.itens),0),d=META-t;
+ $('#flog').innerHTML=`<h2>Registrado hoje</h2><div class="day" style="margin:0"><div class="tot"><b>${t}</b><span>de ${META} kcal</span></div><div class="fbar"><i class="${d<0?'over':''}" style="width:${Math.min(100,t/META*100)}%"></i></div><p class="small mute" style="margin:0">${d>=0?`Faltam ${d} kcal para a meta.`:`${-d} kcal acima da meta.`} Estimativa pelas fotos.</p></div>`+
+ l.map(x=>`<div class="fl"><div class="sp"><b>${esc(ONDE[x.mi]||'Extra')}</b><p>${esc(x.itens.map(i=>i.nome+' ('+i.gramas+' g)').join(', '))}</p></div><span class="k">${kc(x.itens)} kcal</span><button class="del" data-fdel="${esc(x.id)}" aria-label="Apagar registro">✕</button></div>`).join('');
+}
+function encolhe(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{URL.revokeObjectURL(u);const f=Math.min(1,1920/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*f));c.height=Math.max(1,Math.round(im.naturalHeight*f));
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.85);/^data:image\/jpeg/.test(d)?ok(d.slice(23)):no()};
+ im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+async function analisa(fotos,obs,prato){
+ if(!sb||!user)throw 'Entre na sua conta para usar a foto.';
+ const {data,error}=await sb.functions.invoke('foto-calorias',{body:{fotos,obs,prato}});
+ if(error){let m='';try{m=(await error.context.json()).erro}catch(e){}throw m||(navigator.onLine===false?'Sem internet agora. Tente de novo quando voltar.':'Não consegui falar com a análise. Tente de novo.')}
+ if(!data||!Array.isArray(data.itens))throw 'A análise não funcionou desta vez. Tente de novo.';
+ return data;
+}
+const prato=()=>{try{return localStorage.getItem('ana-prato')||''}catch(e){return ''}};
+function guardaCampos(){const o=$('#fObs'),r=$('#fPr');if(o&&FT)FT.obs=o.value.trim();if(r)try{localStorage.setItem('ana-prato',r.value.replace(/\D/g,''))}catch(e){}}
+function telaFoto(){
+ const f=FT;if(!f)return;const pic=`<div class="fpics">${f.fs.map((b,i)=>`<img class="fpic" alt="${i?'Foto de lado':'Foto de cima'}" src="data:image/jpeg;base64,${b}">`).join('')}</div>`,er=f.err?`<p class="ferr" role="alert">${esc(f.err)}</p>`:'';
+ let h;
+ if(f.wait)h=`<h3>Olhando o prato</h3>${pic}<div class="wait"><i></i><i></i><i></i></div><p class="mute" role="status" style="text-align:center;margin:0">Pode levar até dois minutos. Deixe esta tela aberta.</p><div class="fbt"><button class="btn ghost" data-x="close">Cancelar</button></div>`;
+ else if(!f.itens)h=`<h3>Calcular por foto</h3>${pic}${f.fs.length<2?`<button class="btn wide" data-f="lado">+ Foto de lado, mais precisa</button>`:''}<label class="ff">Pesos e o que a foto não mostra<input id="fObs" maxlength="300" placeholder="Ex.: frango 120 g, 1 colher de azeite" value="${esc(f.obs)}"></label><label class="ff">Diâmetro do prato em cm<input id="fPr" inputmode="numeric" maxlength="2" placeholder="Ex.: 26 (fica salvo)" value="${esc(prato())}"></label><p class="small mute" style="margin:10px 0 0">Tem balança? Escrever os pesos é o que mais diminui o erro.</p>${er}<div class="fbt"><button class="btn pri" data-f="go">Calcular calorias</button><button class="btn ghost" data-x="close">Cancelar</button></div><p class="small mute" style="margin:12px 0 0">As fotos são enviadas ao Claude para o cálculo. O app não guarda as imagens.</p>`;
+ else h=`<h3>Confira os alimentos</h3><p class="mute small" style="margin:6px 0 0">É uma estimativa. Corrija os gramas e as calorias se precisar.${f.aviso?' '+esc(f.aviso):''}</p>
+ ${f.itens.map((i,n)=>`<div class="fi" data-n="${n}"><input data-k="nome" aria-label="Alimento" maxlength="80" value="${esc(i.nome)}"><label><input data-k="gramas" inputmode="numeric" aria-label="Gramas" value="${i.gramas}">g</label><label><input data-k="kcal" inputmode="numeric" aria-label="Calorias" value="${i.kcal}">kcal</label><button class="del" data-f="rm" aria-label="Tirar alimento">✕</button></div>`).join('')}
+ <button class="addset" data-f="add">+ Alimento</button>
+ <div class="ftot"><span>Total</span><b><span id="fTot">${kc(f.itens)}</span> kcal</b></div>
+ <label class="ff">Refeição<select id="fOnde">${ONDE.map((o,i)=>`<option value="${i}"${i===f.mi?' selected':''}>${o}</option>`).join('')}</select></label>${er}
+ <div class="fbt"><button class="btn pri" data-f="save">Salvar no dia</button><button class="btn" data-f="redo">Explicar melhor e calcular de novo</button><button class="btn ghost" data-x="close">Descartar</button></div>`;
+ modal(h);$('#mbox').scrollTop=0;
+}
+$('#snap').addEventListener('click',()=>{
+ if(!user){modal(`<h3>Entre na sua conta</h3><p class="mute">Para calcular por foto, é preciso estar conectada.</p><div class="fbt"><button class="btn pri" data-x="login">Entrar</button><button class="btn ghost" data-x="close">Agora não</button></div>`,a=>{if(a==='login'){show('evo');setTimeout(()=>$('#acct').scrollIntoView({block:'center'}),50)}});return}
+ $('#snapF').value='';$('#snapF').click()});
+$('#snapF').addEventListener('change',async e=>{const file=e.target.files[0];if(!file){if(FT)FT.lado=false;return}
+ try{const b64=await encolhe(file);if(FT&&FT.lado){FT.lado=false;if(!FT.wait&&!FT.itens){guardaCampos();FT.fs.push(b64)}}else FT={fs:[b64],obs:'',mi:MEAL,itens:null};telaFoto()}
+ catch(x){modal('<h3>Não consegui abrir essa foto</h3><p class="mute">Tente tirar outra ou escolher uma imagem diferente.</p><button class="btn pri wide" data-x="close">Fechar</button>')}});
+$('#modal').addEventListener('input',e=>{if(!FT||!FT.itens)return;const w=e.target.closest('.fi'),k=e.target.dataset.k;if(!w||!k)return;const i=FT.itens[+w.dataset.n];
+ if(k==='nome'){i.nome=e.target.value;return}
+ const v=nInt(e.target.value);
+ if(k==='gramas'){i.gramas=v;if(i.pg!=null&&v){i.kcal=Math.round(v*i.pg);w.querySelector('[data-k=kcal]').value=i.kcal}}
+ else{i.kcal=v;if(i.gramas)i.pg=v/i.gramas}
+ $('#fTot').textContent=kc(FT.itens)});
+$('#modal').addEventListener('change',e=>{if(FT&&e.target.id==='fOnde')FT.mi=+e.target.value});
+$('#modal').addEventListener('click',async e=>{const b=e.target.closest('[data-f]');if(!b||!FT)return;const f=FT,a=b.dataset.f;f.err='';
+ if(a==='lado'){f.lado=true;$('#snapF').value='';$('#snapF').click()}
+ else if(a==='go'){guardaCampos();f.wait=true;telaFoto();
+  try{const r=await analisa(f.fs,f.obs,+prato()||null);f.itens=r.itens.map(i=>({nome:String(i.nome),gramas:nInt(i.gramas),kcal:nInt(i.kcal),pg:i.gramas?i.kcal/i.gramas:null}));f.aviso=String(r.aviso||'')}
+  catch(x){f.err=typeof x==='string'?x:'A análise não funcionou desta vez. Tente de novo.'}
+  f.wait=false;if(FT===f)telaFoto()}
+ else if(a==='rm'){f.itens.splice(+b.closest('.fi').dataset.n,1);telaFoto()}
+ else if(a==='add'){f.itens.push({nome:'',gramas:0,kcal:0,pg:null});telaFoto();const x=document.querySelectorAll('#mbox .fi [data-k=nome]');x[x.length-1].focus()}
+ else if(a==='redo'){f.itens=null;telaFoto();$('#fObs').focus()}
+ else if(a==='save'){const l=f.itens.filter(i=>i.nome.trim()||i.kcal).map(i=>({nome:i.nome.trim()||'Alimento',gramas:i.gramas,kcal:i.kcal}));
+  if(!l.length){f.err='Coloque pelo menos um alimento.';telaFoto();return}
+  fotos().push({id:Date.now().toString(36),mi:f.mi,itens:l});if(!saveFotos()){fotos().pop();f.err='O aparelho não deixou salvar. Libere espaço e tente de novo.';telaFoto();return}
+  closeM();renderFotos();$('#flog').scrollIntoView({block:'center'})}});
+$('#flog').addEventListener('click',e=>{const b=e.target.closest('[data-fdel]');if(!b)return;const id=b.dataset.fdel;
+ modal('<h3>Apagar este registro?</h3><div class="fbt"><button class="btn pri" data-x="del">Apagar</button><button class="btn ghost" data-x="close">Voltar</button></div>',a=>{if(a==='del'){FL.l=fotos().filter(x=>x.id!==id);saveFotos();renderFotos()}})});
 /* ============ ARMAZENAMENTO ============ */
 const LS='ana-treinos-v1';
 let S={};// id -> session {id,day,date,upd,done,del,sets:{exId:[{w,r,ok}]}}
@@ -802,9 +893,9 @@ $('#tSkip').addEventListener('click',stopTimer);
 /* ============ MODAL ============ */
 let mCb=null;
 function modal(html,cb){$('#mbox').innerHTML=html;mCb=cb;$('#modal').classList.add('on')}
-function closeM(){$('#modal').classList.remove('on');mCb=null}
+function closeM(){$('#modal').classList.remove('on');mCb=null;FT=null}
 $('#modal').addEventListener('click',e=>{
- if(e.target.id==='modal'){closeM();return}
+ if(e.target.id==='modal'){if(!FT)closeM();return}
  const b=e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x;const cb=mCb;
  if(a!=='keep')closeM();if(cb)cb(a,b);
 });
@@ -876,13 +967,13 @@ function renderCal(){
 new IntersectionObserver(([x])=>document.body.classList.toggle('stuck',!x.isIntersecting),{rootMargin:'-90px 0px 0px'}).observe($('#h-treino'));
 $('#mini').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
 $('#calP').addEventListener('click',()=>{CALM--;renderCal()});$('#calN').addEventListener('click',()=>{if(CALM<0){CALM++;renderCal()}});
-const MS=['Café','Almoço','Pós-treino','Jantar'],DH={trocas:['Trocas','Calorias parecidas, outro prato.'],guia:['Guia','O que comer, o que evitar e o que suplementar.']};
+const MS=['Café','Almoço','Pós-treino','Jantar'],ONDE=[...MS,'Extra'],DH={trocas:['Trocas','Calorias parecidas, outro prato.'],guia:['Guia','O que comer, o que evitar e o que suplementar.']};
 function renderHeader(){
  const v=CURV;document.body.dataset.ml=MEAL;document.body.dataset.dd=cur;
  if(v==='dieta'){
   document.querySelectorAll('#sub button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dt===DT)));
   document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==DT);
-  renderMeals();const md=mealDiff(MEAL);
+  renderMeals();renderFotos();const md=mealDiff(MEAL);
   const m=MEALS[MEAL];
   $('#hx').innerHTML=DT==='hoje'?`<div class="fe"><h1>${m.n}</h1><p>${HOURS[MEAL]===m.n?"Refeição "+(MEAL+1)+" de 4":HOURS[MEAL]}</p><div class="stk">${m.k+md}<small>kcal</small>${md?df(md):''}</div>${plate(MEAL)}</div><div class="mt">${`${MEALS.map((x,i)=>`<button data-ml="${i}" aria-pressed="${i===MEAL}">${plate(i)}${MS[i]}<span>${x.k+mealDiff(i)}</span></button>`).join('')}`}</div>`:`<div class="plain"><h1>${DH[DT][0]}</h1><p>${DH[DT][1]}</p></div>`;
  }else if(v==='treino'){
