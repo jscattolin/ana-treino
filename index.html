@@ -331,6 +331,17 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .wait{display:flex;justify-content:center;gap:8px;padding:16px 0 8px}.wait i{width:14px;height:14px;border-radius:50%;background:var(--field);animation:hop 1s infinite}.wait i:nth-child(2){animation-delay:.15s}.wait i:nth-child(3){animation-delay:.3s}
 @keyframes hop{50%{transform:translateY(-8px)}}
 .fbt .btn.ghost,.modal .btn.ghost{color:var(--ink)}
+.agua{display:grid;grid-template-columns:136px minmax(0,1fr);gap:18px;align-items:center;background:var(--soft);border-radius:28px;padding:18px;margin-top:34px}
+.agua svg{display:block;width:136px;height:330px}
+.agua h2{font-size:26px;margin:0}
+.agN{font:800 52px/.9 var(--hd);font-variant-numeric:tabular-nums;margin-top:14px;white-space:nowrap}.agN small{font:700 17px 'Nunito Sans';margin-left:5px}
+.agS{font-weight:700;margin:8px 0 0;white-space:nowrap}.agS span{display:inline-block;background:#ff8a54;border-radius:99px;padding:2px 12px}
+.agB{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.agB button{border:0;border-radius:99px;min-height:50px;padding:0 4px;background:var(--ink);color:#fff;font-weight:800;font-size:16px}
+.agB button:last-child{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.agU{border:0;background:none;min-height:44px;padding:0;font-weight:700;color:var(--mute)}.agU:disabled{visibility:hidden}
+#agQ{width:100%;min-height:56px;border:0;border-radius:18px;background:var(--soft);text-align:center;font:800 30px var(--hd);margin-top:14px}
+@media(max-width:365px){.agua{grid-template-columns:96px minmax(0,1fr);gap:12px;padding:14px}.agua svg{width:96px;height:233px}.agN{font-size:38px}.agS{font-size:15px}.agS span{padding:2px 9px}.agB button{font-size:15px}}
 </style>
 </head>
 <body data-v="dieta">
@@ -360,6 +371,8 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   <button class="btn pri wide snap" id="snap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8.500h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13.500" r="3.500"/></svg>Calcular por foto</button>
   <input type="file" id="snapF" accept="image/*" hidden>
   <div id="flog"></div>
+  <section class="agua" id="agua" aria-label="Água de hoje"><svg viewBox="0 0 136 330" aria-hidden="true"></svg><div><h2>Água</h2><div class="agN" id="agN"></div><p class="agS" id="agS" role="status"></p>
+   <div class="agB"><button data-ag="200" aria-label="Somar 200 ml">+200</button><button data-ag="300" aria-label="Somar 300 ml">+300</button><button data-ag="500" aria-label="Somar 500 ml">+500</button><button data-ag="0">Outro</button></div><button class="agU" id="agU">Desfazer</button></div></section>
   <div class="day"><h2>Meta do dia</h2><div class="tot"><b>1425</b><span>kcal</span></div>
    <div class="mac"><i style="flex:40;background:var(--prot)"></i><i style="flex:40;background:var(--gord)"></i><i style="flex:20;background:var(--carb)"></i></div>
    <div class="macl"><span><b>143 g</b>proteína</span><span><b>63 g</b>gordura</span><span><b>71 g</b>carbo</span></div>
@@ -595,7 +608,7 @@ $('#meals').addEventListener('click',e=>{
  const f=$(`[data-sw="${key}"]`);f.focus({preventScroll:true});if(o)f.closest('.item').scrollIntoView({block:'nearest'});
 });
 $('#undoAll').addEventListener('click',()=>{TR.s={};setSwap('','');SWO='';renderHeader();$('#dayTot').scrollIntoView({block:'nearest'})});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(TR.d!==today()||FL.d!==today())&&CURV==='dieta'){SWO='';renderHeader()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(TR.d!==today()||FL.d!==today()||AG.d!==today())&&CURV==='dieta'){SWO='';renderHeader()}});
 $('#altmeals').innerHTML=ALTM.map(a=>`<div class="alt"><div class="row"><span>${a[0]}</span><span class="mute">${a[3]}</span></div><h3>${a[1]}</h3><p>${a[2]}</p></div>`).join('');
 $('#groups').innerHTML=Object.keys(G).map((k,i)=>`<details class="grp"${i?'':' open'}><summary><i style="background:${GC[k]}"></i><span><b>${G[k].t}</b><span class="small mute">${G[k].ref}</span></span></summary>${altList(k,1)}</details>`).join('');
 const low=a=>a.map((x,i)=>i?x[0].toLowerCase()+x.slice(1):x).join(', ')+'.';
@@ -674,6 +687,47 @@ $('#modal').addEventListener('click',async e=>{const b=e.target.closest('[data-f
   closeM();renderFotos();$('#flog').scrollIntoView({block:'center'})}});
 $('#flog').addEventListener('click',e=>{const b=e.target.closest('[data-fdel]');if(!b)return;const id=b.dataset.fdel;
  modal('<h3>Apagar este registro?</h3><div class="fbt"><button class="btn pri" data-x="del">Apagar</button><button class="btn ghost" data-x="close">Voltar</button></div>',a=>{if(a==='del'){FL.l=fotos().filter(x=>x.id!==id);saveFotos();renderFotos()}})});
+/* ============ ÁGUA ============ */
+/* registro do dia, só neste aparelho; acima da meta a água muda de cor */
+const LW='ana-agua-v1',AGM=2500;let AG={d:'',l:[]},agV=0,agVel=0,agSl=0,agDraw=null;
+try{const x=JSON.parse(localStorage.getItem(LW)||'null');if(x&&Array.isArray(x.l))AG={d:x.d,l:x.l.filter(n=>n>0)}}catch(e){}
+function agua(){if(AG.d!==today())AG={d:today(),l:[]};return AG.l}
+const agT=()=>agua().reduce((a,n)=>a+n,0);
+function renderAgua(){
+ const t=agT(),x=t-AGM,f=n=>n.toLocaleString('pt-BR');
+ $('#agN').innerHTML=f(t)+'<small>ml</small>';
+ $('#agS').innerHTML=x>0?`<span>+${f(x)} ml extra</span>`:x===0?'Meta do dia batida!':`Faltam ${f(-x)} ml`;
+ $('#agU').disabled=!agua().length;
+}
+function agPoe(n){n=Math.min(Math.round(n)||0,9999-agT());if(n<=0)return;agua().push(n);agSalva(2)}
+function agSalva(sl){agSl=sl;try{localStorage.setItem(LW,JSON.stringify(AG))}catch(e){}renderAgua()}
+$('#agua').addEventListener('click',e=>{
+ if(e.target.closest('#agU')){agua().pop();agSalva(1.2);return}
+ const b=e.target.closest('[data-ag]');if(!b)return;
+ if(+b.dataset.ag){agPoe(+b.dataset.ag);return}
+ modal('<h3>Quantos ml?</h3><input id="agQ" inputmode="numeric" maxlength="4" aria-label="Quantidade em ml"><div class="fbt"><button class="btn pri" data-x="agok">Registrar</button><button class="btn ghost" data-x="keep" id="agX">Cancelar</button></div>',a=>{if(a==='agok')agPoe(parseInt($('#agQ').value,10))});
+ $('#agX').onclick=closeM;$('#agQ').onkeydown=k=>{if(k.key==='Enter')$('[data-x=agok]').click()};$('#agQ').focus()});
+{
+ const svg=$('#agua svg'),el=(p,t,a)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e};
+ const BOT='M50 14h36v34c0 16 34 26 34 58v190c0 14-9 22-22 22H38c-13 0-22-8-22-22V106c0-32 34-42 34-58z',ink='#2a1a05',calm=matchMedia('(prefers-reduced-motion:reduce)');
+ el(el(svg,'clipPath',{id:'agC'}),'path',{d:BOT});el(svg,'path',{d:BOT,fill:'#fff'});
+ const g=el(svg,'g',{'clip-path':'url(#agC)'}),w=c=>el(g,'path',{fill:c}),e2=w('#ffc0a0'),e1=w('#ff8a54'),a2=w('#a9def8'),a1=w('#58bdf0');
+ const bs=Array.from({length:6},(_,i)=>({e:el(g,'circle',{fill:'#fff',opacity:.55,r:2+i%3*1.4}),s:i*.37+.1,x:(i*.61+.13)%1}));
+ const mk=el(g,'line',{x1:22,x2:114,stroke:ink,'stroke-width':2.5,'stroke-dasharray':'2 7','stroke-linecap':'round'}),tx=el(svg,'text',{x:68,'text-anchor':'middle','font-size':14,'font-weight':800,fill:ink,'font-family':'Nunito Sans,sans-serif'});tx.textContent='2.500';
+ el(svg,'path',{d:BOT,fill:'none',stroke:ink,'stroke-width':4,'stroke-linejoin':'round'});el(svg,'rect',{x:44,y:2,width:48,height:15,rx:7,fill:ink});
+ agDraw=t=>{
+  const top=Math.max(3500,agV*1.04),y=v=>318-292*v/top,over=agV>AGM+1,m=Math.min(agV,AGM),A=calm.matches?0:4*(1+agSl);
+  const s=(p,v,am,f,d,on)=>{if(!on||agV<8){p.setAttribute('d','');return}let o='M0 330';for(let i=0;i<=142;i+=6)o+='L'+i+' '+(y(v)-d+Math.sin(i/136*7.2+t*1.7+f)*am+Math.sin(i/136*13.2-t*2.3+f*2)*am*.45).toFixed(1);p.setAttribute('d',o+'V330Z')};
+  s(e2,agV,A,2,5,over);s(e1,agV,A,0,0,over);s(a2,m,A,2,over?0:5,true);s(a1,m,A*(over?.7:1),0,0,true);
+  const Y=y(AGM);mk.setAttribute('y1',Y);mk.setAttribute('y2',Y);tx.setAttribute('y',Y+19);
+  bs.forEach(b=>{const q=(b.s+t*.13)%1,h=318-y(agV);b.e.setAttribute('cx',22+b.x*92+Math.sin(t*2+b.s*9)*3);b.e.setAttribute('cy',318-h*q*.93);b.e.style.display=calm.matches||h<30?'none':''})};
+ /* anima só enquanto a garrafa está na tela */
+ let vis=false,last=0,run=false;
+ const loop=ts=>{if(!vis){run=false;return}const t=ts/1000,dt=Math.min(.04,Math.max(0,t-last)),goal=agT();last=t;
+  if(calm.matches){agV=goal}else{agVel+=((goal-agV)*26-agVel*6.5)*dt;agV=Math.max(0,agV+agVel*dt);agSl*=Math.exp(-dt*1.1)}
+  agDraw(t);requestAnimationFrame(loop)};
+ agDraw(0);new IntersectionObserver(x=>{vis=x[x.length-1].isIntersecting;if(vis&&!run){run=true;last=performance.now()/1000;requestAnimationFrame(loop)}}).observe(svg);
+}
 /* ============ ARMAZENAMENTO ============ */
 const LS='ana-treinos-v1';
 let S={};// id -> session {id,day,date,upd,done,del,sets:{exId:[{w,r,ok}]}}
@@ -973,7 +1027,7 @@ function renderHeader(){
  if(v==='dieta'){
   document.querySelectorAll('#sub button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dt===DT)));
   document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==DT);
-  renderMeals();renderFotos();const md=mealDiff(MEAL);
+  renderMeals();renderFotos();renderAgua();const md=mealDiff(MEAL);
   const m=MEALS[MEAL];
   $('#hx').innerHTML=DT==='hoje'?`<div class="fe"><h1>${m.n}</h1><p>${HOURS[MEAL]===m.n?"Refeição "+(MEAL+1)+" de 4":HOURS[MEAL]}</p><div class="stk">${m.k+md}<small>kcal</small>${md?df(md):''}</div>${plate(MEAL)}</div><div class="mt">${`${MEALS.map((x,i)=>`<button data-ml="${i}" aria-pressed="${i===MEAL}">${plate(i)}${MS[i]}<span>${x.k+mealDiff(i)}</span></button>`).join('')}`}</div>`:`<div class="plain"><h1>${DH[DT][0]}</h1><p>${DH[DT][1]}</p></div>`;
  }else if(v==='treino'){
