@@ -624,20 +624,20 @@ function encolhe(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(
  im.onload=()=>{URL.revokeObjectURL(u);const f=Math.min(1,1920/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*f));c.height=Math.max(1,Math.round(im.naturalHeight*f));
   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.85);/^data:image\/jpeg/.test(d)?ok(d.slice(23)):no()};
  im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
-async function analisa(fotos,obs,prato){
+async function analisa(fotos,obs){
  if(!sb||!user)throw 'Entre na sua conta para usar a foto.';
- const {data,error}=await sb.functions.invoke('foto-calorias',{body:{fotos,obs,prato}});
+ const {data,error}=await sb.functions.invoke('foto-calorias',{body:{fotos,obs}});
  if(error){let m='';try{m=(await error.context.json()).erro}catch(e){}throw m||(navigator.onLine===false?'Sem internet agora. Tente de novo quando voltar.':'Não consegui falar com a análise. Tente de novo.')}
  if(!data||!Array.isArray(data.itens))throw 'A análise não funcionou desta vez. Tente de novo.';
  return data;
 }
-const prato=()=>{try{return localStorage.getItem('ana-prato')||''}catch(e){return ''}};
-function guardaCampos(){const o=$('#fObs'),r=$('#fPr');if(o&&FT)FT.obs=o.value.trim();if(r)try{localStorage.setItem('ana-prato',r.value.replace(/\D/g,''))}catch(e){}}
+try{localStorage.removeItem('ana-prato')}catch(e){}
+function guardaCampos(){const o=$('#fObs');if(o&&FT)FT.obs=o.value.trim()}
 function telaFoto(){
  const f=FT;if(!f)return;const pic=`<div class="fpics">${f.fs.map((b,i)=>`<img class="fpic" alt="${i?'Foto de lado':'Foto de cima'}" src="data:image/jpeg;base64,${b}">`).join('')}</div>`,er=f.err?`<p class="ferr" role="alert">${esc(f.err)}</p>`:'';
  let h;
  if(f.wait)h=`<h3>Olhando o prato</h3>${pic}<div class="wait"><i></i><i></i><i></i></div><p class="mute" role="status" style="text-align:center;margin:0">Pode levar até dois minutos. Deixe esta tela aberta.</p><div class="fbt"><button class="btn ghost" data-x="close">Cancelar</button></div>`;
- else if(!f.itens)h=`<h3>Calcular por foto</h3>${pic}${f.fs.length<2?`<button class="btn wide" data-f="lado">+ Foto de lado, mais precisa</button>`:''}<label class="ff">Pesos e o que a foto não mostra<input id="fObs" maxlength="300" placeholder="Ex.: frango 120 g, 1 colher de azeite" value="${esc(f.obs)}"></label><label class="ff">Diâmetro do prato em cm<input id="fPr" inputmode="numeric" maxlength="2" placeholder="Ex.: 26 (fica salvo)" value="${esc(prato())}"></label><p class="small mute" style="margin:10px 0 0">Tem balança? Escrever os pesos é o que mais diminui o erro.</p>${er}<div class="fbt"><button class="btn pri" data-f="go">Calcular calorias</button><button class="btn ghost" data-x="close">Cancelar</button></div><p class="small mute" style="margin:12px 0 0">As fotos são enviadas ao Claude para o cálculo. O app não guarda as imagens.</p>`;
+ else if(!f.itens)h=`<h3>Calcular por foto</h3>${pic}${f.fs.length<2?`<button class="btn wide" data-f="lado">+ Foto de lado (opcional)</button>`:''}<label class="ff">Observações (opcional)<input id="fObs" maxlength="300" placeholder="Ex.: frango 120 g, 1 colher de azeite" value="${esc(f.obs)}"></label><p class="small mute" style="margin:10px 0 0">Uma foto de cima já basta. Deixe um garfo ao lado do prato para dar a escala. Se souber algum peso, escreva acima.</p>${er}<div class="fbt"><button class="btn pri" data-f="go">Calcular calorias</button><button class="btn ghost" data-x="close">Cancelar</button></div><p class="small mute" style="margin:12px 0 0">As fotos são enviadas ao Claude para o cálculo. O app não guarda as imagens.</p>`;
  else h=`<h3>Confira os alimentos</h3><p class="mute small" style="margin:6px 0 0">É uma estimativa. Corrija os gramas e as calorias se precisar.${f.aviso?' '+esc(f.aviso):''}</p>
  ${f.itens.map((i,n)=>`<div class="fi" data-n="${n}"><input data-k="nome" aria-label="Alimento" maxlength="80" value="${esc(i.nome)}"><label><input data-k="gramas" inputmode="numeric" aria-label="Gramas" value="${i.gramas}">g</label><label><input data-k="kcal" inputmode="numeric" aria-label="Calorias" value="${i.kcal}">kcal</label><button class="del" data-f="rm" aria-label="Tirar alimento">✕</button></div>`).join('')}
  <button class="addset" data-f="add">+ Alimento</button>
@@ -662,7 +662,7 @@ $('#modal').addEventListener('change',e=>{if(FT&&e.target.id==='fOnde')FT.mi=+e.
 $('#modal').addEventListener('click',async e=>{const b=e.target.closest('[data-f]');if(!b||!FT)return;const f=FT,a=b.dataset.f;f.err='';
  if(a==='lado'){f.lado=true;$('#snapF').value='';$('#snapF').click()}
  else if(a==='go'){guardaCampos();f.wait=true;telaFoto();
-  try{const r=await analisa(f.fs,f.obs,+prato()||null);f.itens=r.itens.map(i=>({nome:String(i.nome),gramas:nInt(i.gramas),kcal:nInt(i.kcal),pg:i.gramas?i.kcal/i.gramas:null}));f.aviso=String(r.aviso||'')}
+  try{const r=await analisa(f.fs,f.obs);f.itens=r.itens.map(i=>({nome:String(i.nome),gramas:nInt(i.gramas),kcal:nInt(i.kcal),pg:i.gramas?i.kcal/i.gramas:null}));f.aviso=String(r.aviso||'')}
   catch(x){f.err=typeof x==='string'?x:'A análise não funcionou desta vez. Tente de novo.'}
   f.wait=false;if(FT===f)telaFoto()}
  else if(a==='rm'){f.itens.splice(+b.closest('.fi').dataset.n,1);telaFoto()}
