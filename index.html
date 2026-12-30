@@ -503,7 +503,8 @@ const SUPP=[
 const DAYS=[
  {id:'A',n:'Inferior força',s:'Inferior',ex:[
   ['agach','Agachamento livre',4,'8–10',90],['legpress','Leg press',4,'8–10',90],['stiff','Stiff',4,'10–12',60],
-  ['elevpelv','Elevação pélvica',4,'10–12',60],['pantpe','Panturrilha em pé',5,'12–15',45]]},
+  ['elevpelv','Elevação pélvica',4,'10–12',60],['extensoraA','Cadeira extensora',4,'10–12',60],
+  ['flexoraA','Cadeira flexora',4,'10–12',60],['pantpe','Panturrilha em pé',5,'12–15',45]]},
  {id:'B',n:'Superior força',s:'Superior',ex:[
   ['supino','Supino com barra',4,'10–15',90],['remcurv','Remada curvada',4,'10–15',90],['puxada','Puxada frontal',4,'10–15',60],
   ['desenvh','Desenvolvimento com halter',4,'10–15',60],['rosca','Rosca direta',4,'10–15',45],
@@ -531,7 +532,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 
 /* ============ VISUAL ============ */
-const IMG={agach:'Barbell_Squat',legpress:'Leg_Press',stiff:'Stiff-Legged_Barbell_Deadlift',elevpelv:'Barbell_Hip_Thrust',pantpe:'Standing_Calf_Raises',
+const IMG={extensoraA:'Leg_Extensions',flexoraA:'Seated_Leg_Curl',agach:'Barbell_Squat',legpress:'Leg_Press',stiff:'Stiff-Legged_Barbell_Deadlift',elevpelv:'Barbell_Hip_Thrust',pantpe:'Standing_Calf_Raises',
  supino:'Barbell_Bench_Press_-_Medium_Grip',remcurv:'Bent_Over_Barbell_Row',puxada:'Wide-Grip_Lat_Pulldown',desenvh:'Dumbbell_Shoulder_Press',rosca:'Barbell_Curl',
  prancha:'Plank',canivete:'Jackknife_Sit-Up',elevperna:'Flat_Bench_Lying_Leg_Raise',hack:'Hack_Squat',bulg:'Split_Squat_with_Dumbbells',flexora:'Lying_Leg_Curls',
  extensora:'Leg_Extensions',pantsent:'Seated_Calf_Raise',abdu:'Thigh_Abductor',adu:'Thigh_Adductor',supinc:'Incline_Dumbbell_Press',remuni:'Seated_One-arm_Cable_Pulley_Rows',
